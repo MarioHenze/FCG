@@ -23,8 +23,16 @@ The exercises are:
   you: compute the barycentric weights of a fragment and blend the three vertex colors with them. Tick one of the
   three vertex boxes to paint that vertex's weight across the triangle as a grey scale, and switch the display to
   *Smooth field* to see the same shading as one continuous gradient behind the mosaic. The window works before you
-  start, and says so: until your implementation runs, it draws an empty framebuffer and reports what is missing.
+  start; until your implementation runs, it draws an empty framebuffer and reports what is missing.
 - **`2accelds`**, TODO: describe tasks on very high level
+- **`3meshes`**, a mesh analysis tool that loads meshes or generates test shapes with known results, and triangulates
+  them on loading. `surfaceArea` and `enclosedVolume` in `3meshes/handout/measures.cpp` are the first parts left for
+  you: add up the areas of all triangles, and the signed volumes of the tetrahedra they form with a reference point.
+  `labelShells` and `firstBettiNumber` in `3meshes/handout/topology.cpp` are the others: find the shells (connected
+  components) by region growing on the half-edge data structure, labelling every vertex with its shell, which yields
+  the Betti numbers beta0 and beta2, and derive beta1 from the Euler-Poincare formula. The window colors the mesh by
+  the shell IDs you assign, can outline boundary edges, and compares every result with the exact one for the test
+  shapes. It works before you start; each computation reports which part is still missing.
 
 Build and run an exercise, for example with the `debug` preset:
 
@@ -42,13 +50,16 @@ The framework's API documentation is hosted at <https://brussig-tud.github.io/FC
 [scoped native pixel access][pixels] are the relevant parts; for `1barycentric`, the
 [Render library overview][render] and the [Core library overview][core] are. For `2accelds`, consult those two
 overviews together with the [Mesh library overview][mesh]. The applet and extras overviews are also linked from
-the same page.
+the same page. For `3meshes`, the [Mesh library overview][mesh] is the starting point, together with the OpenMesh
+guides on [navigating a mesh][om-navigation] and [smart handles][om-smart].
 
 [image]: https://brussig-tud.github.io/FCG-framework/fcg_image_overview.html
 [pixels]: https://brussig-tud.github.io/FCG-framework/group__fcg__pixel__access.html
 [render]: https://brussig-tud.github.io/FCG-framework/fcg_render_overview.html
 [core]: https://brussig-tud.github.io/FCG-framework/fcg_core_overview.html
 [mesh]: https://brussig-tud.github.io/FCG-framework/fcg_mesh_overview.html
+[om-navigation]: https://www.graphics.rwth-aachen.de/media/openmesh_static/Documentations/OpenMesh-Doc-Latest/a06322.html
+[om-smart]: https://www.graphics.rwth-aachen.de/media/openmesh_static/Documentations/OpenMesh-Doc-Latest/a06339.html
 
 
 ## Building
