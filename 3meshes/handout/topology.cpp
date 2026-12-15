@@ -48,12 +48,28 @@ auto labelShells (fcg::Mesh &mesh, OpenMesh::VPropHandleT<ShellId> shellIds) -> 
 auto firstBettiNumber (const ShellCounts &shells, const ElementCounts &counts) -> std::int64_t
 {
 	// TODO: first Betti number from the Euler-Poincare formula
-	//  The Euler characteristic chi of a polygon mesh can be computed in two ways: from its numbers of vertices, edges
-	//  and faces, and from its Betti numbers. The Euler-Poincare formula states that both agree:
+	//  The Euler characteristic chi of a polygon mesh can be computed in two ways: from the numbers of elements in each
+	//  of its domains (vertices, edges and faces), and from its Betti numbers. The Euler-Poincare formula states that
+	//  both agree:
 	//
 	//      V - E + F  =  chi  =  beta0 - beta1 + beta2
 	//
-	//  Solve for beta1. Careful: the counts are unsigned (`std::size_t`), but V - E is negative for almost every mesh.
-	//  Convert them to `std::int64_t` before computing anything.
+	//  At this point, you have everything you need to isolate beta1.
+	//
+	//  Careful: the counts are unsigned (`std::size_t`), but V - E is negative for almost every mesh: a closed triangle
+	//  mesh for example has about E = 3V edges (V - 3V < 0). Unsigned arithmetic cannot represent negative values; they
+	//  wrap around to huge positive numbers. Because the wrap-around is modular, the final result would happen to come
+	//  out right once converted to a signed type, but every negative intermediate value would be wrong, e.g. if we
+	//  compared it, printed it or converted it to floating point. Converting to a signed 64-bit type up front (e.g.,
+	//  `std::int64_t`) makes every intermediate value mean what it says and hence debugging easier for you.
 	throw std::logic_error("TODO: first Betti number from the Euler-Poincare formula");
+
+	// To interpret the result, look at the shells one at a time (all Betti numbers, like V - E + F, add up over the
+	// shells):
+	// - A closed surface of genus g, i.e. a sphere with g handles attached, has beta1 = 2g: every handle contributes
+	//   two independent loops, one around it and one through it. A sphere has beta1 = 0, a torus beta1 = 2.
+	// - A surface of genus g with b > 0 boundary loops has beta1 = 2g + b - 1. A disk has beta1 = 0, an annulus (a
+	//   tube or cylinder without caps) beta1 = 1.
+	// - An isolated vertex has beta1 = 0.
+	// So if every shell is closed, beta1 is even, and beta1 / 2 is the total genus of all shells.
 }

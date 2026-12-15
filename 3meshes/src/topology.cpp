@@ -132,40 +132,30 @@ auto firstBettiNumber (const ShellCounts &shells, const ElementCounts &counts) -
 {
 	//## stub: first Betti number from the Euler-Poincare formula
 	//## gap:
-	//  The Euler characteristic chi of a polygon mesh can be computed in two ways: from its numbers of vertices, edges
-	//  and faces, and from its Betti numbers. The Euler-Poincare formula states that both agree:
+	//  The Euler characteristic chi of a polygon mesh can be computed in two ways: from the numbers of elements in each
+	//  of its domains (vertices, edges and faces), and from its Betti numbers. The Euler-Poincare formula states that
+	//  both agree:
 	//
 	//      V - E + F  =  chi  =  beta0 - beta1 + beta2
 	//
-	//  Solve for beta1. Careful: the counts are unsigned (`std::size_t`), but V - E is negative for almost every mesh.
-	//  Convert them to `std::int64_t` before computing anything.
+	//  At this point, you have everything you need to isolate beta1.
+	//
+	//  Careful: the counts are unsigned (`std::size_t`), but V - E is negative for almost every mesh: a closed triangle
+	//  mesh for example has about E = 3V edges (V - 3V < 0). Unsigned arithmetic cannot represent negative values; they
+	//  wrap around to huge positive numbers. Because the wrap-around is modular, the final result would happen to come
+	//  out right once converted to a signed type, but every negative intermediate value would be wrong, e.g. if we
+	//  compared it, printed it or converted it to floating point. Converting to a signed 64-bit type up front (e.g.,
+	//  `std::int64_t`) makes every intermediate value mean what it says and hence debugging easier for you.
 	//## solution
-	// The Euler characteristic chi of a cell complex can be computed in two very different ways: by counting its cells,
-	// and from its Betti numbers. The Euler-Poincare formula states that both agree:
-	//
-	//     V - E + F  =  chi  =  beta0 - beta1 + beta2
-	//
-	// A polygon mesh is such a cell complex: its vertices are the 0-cells, its edges the 1-cells, and its faces the
-	// 2-cells. The latter requires every face to be a disk, i.e. a polygon without holes, which holds for every face
-	// OpenMesh can store. Isolated vertices fit in seamlessly: each adds 1 to V and is a shell of its own, so it also
-	// adds 1 to beta0.
+	// The Euler characteristic chi of a cell complex obeys the Euler-Poincare formula given above. A polygon mesh is
+	// such a cell complex: its vertices are the 0-cells, its edges the 1-cells, and its faces the 2-cells. The latter
+	// requires every face to be a disk, i.e. a polygon without holes, which holds for every face OpenMesh can store.
+	// Isolated vertices fit in seamlessly: each adds 1 to V and is a shell of its own, so it also adds 1 to beta0.
 	//
 	// Region growing gave us beta0 (the number of shells) and beta2 (the number of closed shells) directly. beta1, the
 	// number of independent loops on the surface that cannot be contracted to a point, follows by rearranging:
 	//
 	//     beta1 = beta0 + beta2 - (V - E + F)
-	//
-	// The counts arrive as std::size_t, which is unsigned. But V - E is negative for virtually every mesh: a closed
-	// triangle mesh has about E = 3V edges, for example. Unsigned arithmetic cannot represent negative values. They
-	// wrap around to huge positive numbers instead. Because the wrap-around is modular, the final result would happen
-	// to come out right once converted to a signed type, but every negative intermediate value would be wrong, e.g. if
-	// we compared it, printed it or converted it to floating point. Converting to a signed 64-bit type up front makes
-	// every intermediate value mean what it says. For the same reason, the result is signed: if the inputs are
-	// inconsistent, beta1 can come out negative, and the applet reports that instead of hiding it.
-	//
-	// The counts must only include live elements. OpenMesh merely marks deleted elements until the next garbage
-	// collection, so e.g. mesh.n_vertices() can be larger than the number of vertices that actually exist. The applet
-	// passes the live counts it collects after loading.
 	const auto V = static_cast<std::int64_t>(counts.vertices);
 	const auto E = static_cast<std::int64_t>(counts.edges);
 	const auto F = static_cast<std::int64_t>(counts.faces);
@@ -173,14 +163,14 @@ auto firstBettiNumber (const ShellCounts &shells, const ElementCounts &counts) -
 	const auto beta2 = static_cast<std::int64_t>(shells.closedShells);
 	const std::int64_t eulerCharacteristic = V - E + F;
 	return beta0 + beta2 - eulerCharacteristic;
+	//## end
 
 	// To interpret the result, look at the shells one at a time (all Betti numbers, like V - E + F, add up over the
 	// shells):
 	// - A closed surface of genus g, i.e. a sphere with g handles attached, has beta1 = 2g: every handle contributes
 	//   two independent loops, one around it and one through it. A sphere has beta1 = 0, a torus beta1 = 2.
 	// - A surface of genus g with b > 0 boundary loops has beta1 = 2g + b - 1. A disk has beta1 = 0, an annulus (a
-	//   tube) beta1 = 1.
+	//   tube or cylinder without caps) beta1 = 1.
 	// - An isolated vertex has beta1 = 0.
 	// So if every shell is closed, beta1 is even, and beta1 / 2 is the total genus of all shells.
-	//## end
 }

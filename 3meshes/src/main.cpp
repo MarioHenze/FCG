@@ -1241,6 +1241,6 @@ private:
 /// Run the mesh analysis applet with the framework's orbit camera.
 auto main () -> int {
 	return fcg::run<fcg::applet::OrbitCamera, MeshAnalysisApplet>(
-		{.mainWindowTitle="FCG Exercise - Mesh Processing"}
+		{.mainWindowTitle="FCG Exercise - Mesh Analysis"}
 	);
 }
