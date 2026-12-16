@@ -74,7 +74,7 @@ struct TestShape
 /// \return The names, in the order expected by \ref makeTestShape. The strings are static.
 [[nodiscard]] auto testShapeNames () -> std::span<const char *const>;
 
-/// \brief The index of the gallery, which combines most other test shapes in a single scene.
+/// \brief The index of the gallery, which combines all other test shapes in a single scene.
 ///
 /// \return A valid index for \ref makeTestShape.
 [[nodiscard]] auto galleryTestShape () -> std::size_t;

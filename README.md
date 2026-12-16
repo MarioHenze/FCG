@@ -15,15 +15,14 @@ The exercises are:
 - **`0intro`**, a viewer for low- and high-dynamic-range images. It decodes an image, uploads it, and applies
   reciprocal-gamma correction on the CPU or GPU, with gamma 2.2 by default and adjustable per-channel controls in
   both modes. Its histogram panel is the part left for you: `binImage` in `0intro/handout/histogram.cpp` has to walk
-  the image's pixels and count how often each code value occurs per channel. The panel works before you start, and
-  says so: until your implementation runs, it reports that the histogram is unavailable, and the viewer keeps
-  working.
+  the image's pixels and count how often each code value occurs per channel. The panel works before you start
+  implementing; it reports that the histogram is unavailable, and the viewer keeps working.
 - **`1barycentric`**, a triangle with one color per vertex, drawn into a 16 by 16 framebuffer where each cell is one
   fragment. `barycentricWeights` and `shadeFragment` in `1barycentric/handout/barycentric.cpp` are the parts left for
   you: compute the barycentric weights of a fragment and blend the three vertex colors with them. Tick one of the
   three vertex boxes to paint that vertex's weight across the triangle as a grey scale, and switch the display to
   *Smooth field* to see the same shading as one continuous gradient behind the mosaic. The window works before you
-  start; until your implementation runs, it draws an empty framebuffer and reports what is missing.
+  start implementing; until your implementation runs, it draws an empty framebuffer and reports what is missing.
 - **`2accelds`**, TODO: describe tasks on very high level
 - **`3meshes`**, a mesh analysis tool that loads meshes or generates test shapes with known results, and triangulates
   them on loading. `surfaceArea` and `enclosedVolume` in `3meshes/handout/measures.cpp` are the first parts left for
@@ -32,7 +31,7 @@ The exercises are:
   components) by region growing on the half-edge data structure, labelling every vertex with its shell, which yields
   the Betti numbers beta0 and beta2, and derive beta1 from the Euler-Poincare formula. The window colors the mesh by
   the shell IDs you assign, can outline boundary edges, and compares every result with the exact one for the test
-  shapes. It works before you start; each computation reports which part is still missing.
+  shapes. It works before you start implementing; each computation reports which part is still missing.
 
 Build and run an exercise, for example with the `debug` preset:
 

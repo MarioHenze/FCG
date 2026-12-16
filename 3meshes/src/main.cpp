@@ -728,6 +728,12 @@ private:
 		ImGui::PopStyleColor();
 	}
 
+	/// Display wrapped text as a list item; unlike this, \c ImGui::BulletText cuts off long text at the window's edge.
+	static void wrappedBullet (const std::string &text) {
+		ImGui::Bullet();
+		ImGui::TextWrapped("%s", text.c_str());
+	}
+
 	/// Display the source selection, preparation report and display settings.
 	void displayMeshWindow (fcg::Player &player)
 	{
@@ -795,20 +801,20 @@ private:
 	{
 		const auto &report = preparation;
 		if (report.triangulatedPolygons)
-			ImGui::BulletText("%zu polygons were split into triangles.", report.triangulatedPolygons);
+			wrappedBullet(std::format("{} polygons were split into triangles.", report.triangulatedPolygons));
 		if (report.detachedFaces)
-			ImGui::BulletText(
-				"%zu faces could not be connected to their neighbours while loading, and were attached separately.",
+			wrappedBullet(std::format(
+				"{} faces could not be connected to their neighbours while loading, and were attached separately.",
 				report.detachedFaces
-			);
+			));
 		if (report.bowtieVertices)
-			ImGui::BulletText("%zu bow-tie vertices, where separate fans of faces meet.", report.bowtieVertices);
+			wrappedBullet(std::format("{} bow-tie vertices, where separate fans of faces meet.", report.bowtieVertices));
 		if (report.isolatedVertices)
-			ImGui::BulletText("%zu isolated vertices, each a shell of its own.", report.isolatedVertices);
+			wrappedBullet(std::format("{} isolated vertices, each a shell of its own.", report.isolatedVertices));
 		if (boundaryEdgeCount)
-			ImGui::BulletText("%zu boundary edges.", boundaryEdgeCount);
+			wrappedBullet(std::format("{} boundary edges.", boundaryEdgeCount));
 		else
-			ImGui::BulletText("No boundary edges.");
+			wrappedBullet("No boundary edges.");
 	}
 
 	/// Display the coloring, shading and overlay controls.

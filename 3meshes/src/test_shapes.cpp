@@ -221,11 +221,11 @@ const VoxelSolid cube{.voxels = {{0, 0, 0}}};
 /// The unit cube, inside out.
 const VoxelSolid invertedCube{.voxels = {{0, 0, 0}}, .inverted = true};
 
-/// A square ring of 8 cells around a hole along the Y axis.
-const VoxelSolid ring{.voxels = without(box({3, 1, 3}), {{1, 0, 1}})};
+/// A square ring of 8 cells around a hole along the Y axis, which makes its surface a torus.
+const VoxelSolid torus{.voxels = without(box({3, 1, 3}), {{1, 0, 1}})};
 
-/// A slab of 5 by 3 cells with two holes along the Y axis.
-const VoxelSolid doubleRing{.voxels = without(box({5, 1, 3}), {{1, 0, 1}, {3, 0, 1}})};
+/// A slab of 5 by 3 cells with two holes along the Y axis, which makes its surface a double torus.
+const VoxelSolid doubleTorus{.voxels = without(box({5, 1, 3}), {{1, 0, 1}, {3, 0, 1}})};
 
 /// A block of 3 by 3 by 3 cells with an enclosed cavity in its center.
 const VoxelSolid hollowCube{.voxels = without(box({3, 3, 3}), {{1, 1, 1}})};
@@ -233,8 +233,24 @@ const VoxelSolid hollowCube{.voxels = without(box({3, 3, 3}), {{1, 1, 1}})};
 /// The unit cube without its top face.
 const VoxelSolid openBox{.voxels = {{0, 0, 0}}, .droppedSides = PosY};
 
+/// The unit cube without its bottom face.
+const VoxelSolid upturnedBox{.voxels = {{0, 0, 0}}, .droppedSides = NegY};
+
 /// The unit cube without its top and bottom faces.
 const VoxelSolid tube{.voxels = {{0, 0, 0}}, .droppedSides = NegY | PosY};
+
+/// \brief Adds two open boxes whose rims touch at a single vertex.
+///
+/// The lower box opens upward and the upper box downward, so that their rims meet at lattice point (1, 1, 1) relative
+/// to the offset. Both fans of faces around that vertex have a boundary, which is what allows OpenMesh to store it. The
+/// upper box is the one further back along the Z axis, so that it doesn't hide the shared vertex in the initial view.
+///
+/// \param builder The builder to add the boxes to.
+/// \param offset The translation applied to both boxes.
+void addBowTie (LatticeMeshBuilder &builder, const glm::ivec3 &offset) {
+	builder.addSurface(openBox, offset + glm::ivec3{0, 0, 1});
+	builder.addSurface(upturnedBox, offset + glm::ivec3{1, 1, 0});
+}
 
 /// The shapes, in the order of the GUI. Lengths and areas are in lattice units.
 const std::array shapes{
@@ -249,14 +265,15 @@ const std::array shapes{
 		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) { builder.addSurface(invertedCube, offset); }
 	},
 	ShapeDefinition {
-		"Ring (genus 1)", "A square ring of 8 unit cubes: a closed surface of genus 1, like a torus.",
+		"Torus (genus 1)", "A square ring of 8 unit cubes: a closed surface of genus 1, topologically a torus.",
 		{.area = 32, .volume = 8, .beta0 = 1, .beta1 = 2, .beta2 = 1},
-		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) { builder.addSurface(ring, offset); }
+		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) { builder.addSurface(torus, offset); }
 	},
 	ShapeDefinition {
-		"Double ring (genus 2)", "A slab of 5x3 unit cubes with two holes: a closed surface of genus 2.",
+		"Double torus (genus 2)",
+		"A slab of 5x3 unit cubes with two holes: a closed surface of genus 2, topologically a double torus.",
 		{.area = 50, .volume = 13, .beta0 = 1, .beta1 = 4, .beta2 = 1},
-		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) { builder.addSurface(doubleRing, offset); }
+		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) { builder.addSurface(doubleTorus, offset); }
 	},
 	ShapeDefinition {
 		"Hollow cube",
@@ -271,7 +288,7 @@ const std::array shapes{
 		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) { builder.addSurface(openBox, offset); }
 	},
 	ShapeDefinition {
-		"Tube", "A unit cube without its top and bottom faces: an annulus, which has one loop around it.",
+		"Tube / annulus", "A unit cube without its top and bottom faces: an annulus, which has one loop around it.",
 		{.area = 4, .volume = std::nullopt, .beta0 = 1, .beta1 = 1, .beta2 = 0},
 		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) { builder.addSurface(tube, offset); }
 	},
@@ -280,26 +297,26 @@ const std::array shapes{
 		"Two open boxes touching at a single corner of their rims: a non-manifold vertex, through which they form one "
 		"connected shell.",
 		{.area = 10, .volume = std::nullopt, .beta0 = 1, .beta1 = 0, .beta2 = 0},
-		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) {
-			// The upper box opens downward, so that its rim meets the rim of the lower box at lattice point (1, 1, 1)
-			builder.addSurface(openBox, offset);
-			builder.addSurface({.voxels = {{1, 1, 1}}, .droppedSides = NegY}, offset);
-		}
+		&addBowTie
 	},
 	ShapeDefinition {
-		"Gallery", "All shapes but the bow-tie in two rows, plus an isolated vertex, which is a shell of its own.",
-		{.area = 163, .volume = std::nullopt, .beta0 = 9, .beta1 = 7, .beta2 = 6},
+		"Gallery", "All shapes in two rows, plus an isolated vertex, which is a shell of its own.",
+		{.area = 173, .volume = std::nullopt, .beta0 = 10, .beta1 = 7, .beta2 = 6},
 		[] (LatticeMeshBuilder &builder, const glm::ivec3 &offset) {
-			// The large shapes in the back row, the small ones in front of them, with gaps of two cells everywhere, so
-			// that no two shapes share a lattice point
-			builder.addSurface(ring, offset + glm::ivec3{0, 0, 0});
-			builder.addSurface(doubleRing, offset + glm::ivec3{5, 0, 0});
+			// Leave gaps of two cells between the shapes, so that no two of them share a lattice point. Shells are
+			// numbered in the order their vertices were added (for the reference region growing implementation), so the
+			// two rows will read left to right in the same order that the shell legend will read top to bottom.
+			// - back row: the large shapes
+			builder.addSurface(torus, offset + glm::ivec3{0, 0, 0});
+			builder.addSurface(doubleTorus, offset + glm::ivec3{5, 0, 0});
 			builder.addSurface(hollowCube, offset + glm::ivec3{12, 0, 0});
-			builder.addSurface(cube, offset + glm::ivec3{1, 0, 5});
-			builder.addSurface(invertedCube, offset + glm::ivec3{4, 0, 5});
-			builder.addSurface(openBox, offset + glm::ivec3{7, 0, 5});
-			builder.addSurface(tube, offset + glm::ivec3{10, 0, 5});
-			builder.addIsolatedVertex(offset + glm::ivec3{13, 0, 5});
+			// - front row: the small shapes, with the (invisible) isolated vertex at the very right.
+			builder.addSurface(cube, offset + glm::ivec3{0, 0, 5});
+			builder.addSurface(invertedCube, offset + glm::ivec3{3, 0, 5});
+			builder.addSurface(openBox, offset + glm::ivec3{6, 0, 5});
+			builder.addSurface(tube, offset + glm::ivec3{9, 0, 5});
+			addBowTie(builder, offset + glm::ivec3{12, 0, 5});
+			builder.addIsolatedVertex(offset + glm::ivec3{15, 0, 5});
 		}
 	}
 };
