@@ -47,8 +47,7 @@ struct ShellCounts
 
 	/// \brief The number of closed shells, i.e. connected components that are closed surfaces without boundary.
 	///
-	/// This is the Betti number <tt>beta2</tt>. In 3D, all closed shells are orientable, so it is sufficient to exclude
-	/// shells from the count that have at least one boundary edge or that consist of an isolated vertex.
+	/// This is the Betti number <tt>beta2</tt>.
 	std::size_t closedShells = 0;
 };
 
